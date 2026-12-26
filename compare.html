@@ -269,14 +269,15 @@
           ⚡ Split Side-by-Side (Left: Supplier | Right: Amazon.ca)
         </button>
         <div class="secondary-row">
+          <button type="button" class="btn-sec" id="swap-btn">⇄ Swap Left / Right</button>
           <a class="btn-link" id="sup-link" target="_blank" rel="noopener noreferrer" hidden>🏪 Open Supplier</a>
           <a class="btn-link" id="amz-link" target="_blank" rel="noopener noreferrer" hidden>🛒 Open Amazon.ca</a>
           <a class="btn-link" id="alt-link" target="_blank" rel="noopener noreferrer" hidden>🔎 Alt CA Suppliers</a>
           <button type="button" class="btn-sec" id="copy-cmd-btn">📋 Copy ROI Command</button>
         </div>
         <p class="notice" id="status-msg">
-          Tip: If Chrome blocks the 2nd window the first time, click “Pop-ups blocked” in the address bar → Always allow.
-          Keepa &amp; RevSeller stay fully active in the Amazon.ca window.
+          Tip: Keep Chrome out of fullscreen (F11 / green button) so it opens two tiled windows instead of tabs.
+          Re-clicking on the next deal reuses the same left &amp; right windows automatically.
         </p>
       </footer>
     </article>
@@ -428,7 +429,38 @@
       document.getElementById("cli-cmd").textContent = cliText;
 
       const statusEl = document.getElementById("status-msg");
-      document.getElementById("split-btn").addEventListener("click", function () {
+      const splitBtn = document.getElementById("split-btn");
+      const swapBtn = document.getElementById("swap-btn");
+      let swapped = false;
+
+      function updateSplitLabel() {
+        splitBtn.textContent = swapped
+          ? "⚡ Split Side-by-Side (Left: Amazon.ca | Right: Supplier)"
+          : "⚡ Split Side-by-Side (Left: Supplier | Right: Amazon.ca)";
+      }
+
+      swapBtn.addEventListener("click", function () {
+        swapped = !swapped;
+        updateSplitLabel();
+      });
+
+      function buildWindowFeatures(w, h, l, t) {
+        return [
+          "popup=yes",
+          "resizable=yes",
+          "scrollbars=yes",
+          "menubar=no",
+          "toolbar=no",
+          "location=yes",
+          "status=no",
+          "width=" + Math.max(400, Math.floor(w)),
+          "height=" + Math.max(400, Math.floor(h)),
+          "left=" + Math.floor(l),
+          "top=" + Math.floor(t),
+        ].join(",");
+      }
+
+      splitBtn.addEventListener("click", function () {
         if (!supUrl && !amzUrl) {
           statusEl.textContent = "No Supplier or Amazon.ca URL found in this link.";
           statusEl.className = "notice warn";
@@ -438,39 +470,58 @@
         const availTop = Number(window.screen.availTop) || 0;
         const availW = Number(window.screen.availWidth) || 1280;
         const availH = Number(window.screen.availHeight) || 800;
-        const halfW = Math.floor(availW / 2);
+        const gap = 4;
+        const halfW = Math.floor((availW - gap) / 2);
+        const rightW = availW - halfW - gap;
+        const isFullscreen =
+          window.innerWidth >= window.screen.width - 2 &&
+          window.innerHeight >= window.screen.height - 2;
+
+        const leftItem = swapped
+          ? { url: amzUrl, name: "xirantis_left", label: "Amazon.ca (left)" }
+          : { url: supUrl, name: "xirantis_left", label: "Supplier (left)" };
+        const rightItem = swapped
+          ? { url: supUrl, name: "xirantis_right", label: "Supplier (right)" }
+          : { url: amzUrl, name: "xirantis_right", label: "Amazon.ca (right)" };
 
         const opened = [];
-        if (supUrl) {
+        if (leftItem.url) {
           const w1 = window.open(
-            supUrl,
-            "xirantis_supplier",
-            "popup=yes,width=" + halfW + ",height=" + availH + ",left=" + availLeft + ",top=" + availTop
+            leftItem.url,
+            leftItem.name,
+            buildWindowFeatures(halfW, availH, availLeft, availTop)
           );
           if (w1) {
             try { w1.opener = null; } catch {}
-            opened.push("Supplier (left)");
+            opened.push(leftItem.label);
           }
         }
-        if (amzUrl) {
+        if (rightItem.url) {
           const w2 = window.open(
-            amzUrl,
-            "xirantis_amazon",
-            "popup=yes,width=" + (availW - halfW) + ",height=" + availH + ",left=" + (availLeft + halfW) + ",top=" + availTop
+            rightItem.url,
+            rightItem.name,
+            buildWindowFeatures(rightW, availH, availLeft + halfW + gap, availTop)
           );
           if (w2) {
             try { w2.opener = null; } catch {}
-            opened.push("Amazon.ca (right)");
+            opened.push(rightItem.label);
           }
         }
         const expected = (supUrl ? 1 : 0) + (amzUrl ? 1 : 0);
         if (opened.length < expected) {
           statusEl.textContent =
             "Browser blocked a pop-up (" + opened.length + "/" + expected + " opened). " +
-            "Allow pop-ups for this site once, then click Split Side-by-Side again — or use the individual buttons below.";
+            "Click the Pop-up blocked icon in Chrome's address bar → Always allow, then retry.";
+          statusEl.className = "notice warn";
+        } else if (isFullscreen) {
+          statusEl.textContent =
+            "Opened " + opened.join(" + ") + " — Chrome appears to be in fullscreen, which forces tabs. " +
+            "Exit fullscreen (F11 / Esc / green button) and click Split again to tile side-by-side.";
           statusEl.className = "notice warn";
         } else {
-          statusEl.textContent = "Opened side-by-side: " + opened.join(" + ") + ".";
+          statusEl.textContent =
+            "Opened " + opened.join(" + ") + ". " +
+            "If your browser still forced tabs instead of windows, ask me for the 10-line Chrome Extension (chrome.windows.create).";
           statusEl.className = "notice";
         }
       });
