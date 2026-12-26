@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https: data:; base-uri 'none'; form-action 'none';" />
+  <title>Xirantis Deal Compare — Side-by-Side Launcher</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #d9e0e6;
+      --text: #14202b;
+      --muted: #526170;
+      --accent: #0b6e4f;
+      --accent-hover: #08553d;
+      --accent-text: #ffffff;
+      --pill-bg: #eef2f6;
+      --warn-bg: #fff3cd;
+      --warn-text: #6b4e00;
+      --ok-bg: #e6f4ee;
+      --ok-text: #0b5d42;
+      --bad-bg: #fdecea;
+      --bad-text: #8c1d18;
+      --code-bg: #0f1720;
+      --code-text: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1419;
+        --card: #182028;
+        --border: #2a3642;
+        --text: #edf2f7;
+        --muted: #9aaaba;
+        --accent: #19a974;
+        --accent-hover: #148b5f;
+        --accent-text: #062117;
+        --pill-bg: #222d38;
+        --warn-bg: #3b2f0b;
+        --warn-text: #f8d878;
+        --ok-bg: #0d3326;
+        --ok-text: #7ce8be;
+        --bad-bg: #3c1616;
+        --bad-text: #f6a6a0;
+        --code-bg: #0b0f14;
+        --code-text: #dbe7f3;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text);
+    }
+    article.card {
+      container-type: inline-size;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+    @container (min-width: 560px) {
+      article.card:has(> img:not([hidden])) {
+        grid-template-columns: 180px minmax(0, 1fr);
+        align-items: start;
+      }
+      article.card:has(> img:not([hidden])) > img {
+        grid-row: 1 / span 3;
+      }
+    }
+    article.card > img {
+      width: 100%;
+      max-width: 180px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    header { display: grid; gap: 6px; }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--pill-bg);
+      color: var(--text);
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad-text); }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .content { display: grid; gap: 12px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: var(--bg);
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .specs {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .actions {
+      display: grid;
+      gap: 10px;
+    }
+    .btn-primary {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--accent);
+      color: var(--accent-text);
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:focus-visible, .btn-link:focus-visible, .btn-sec:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .secondary-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-link, .btn-sec {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-link:hover, .btn-sec:hover { background: var(--pill-bg); }
+    .notice {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .notice.warn {
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    details {
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .gate-list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px;
+      font-size: 13px;
+    }
+    .gate-list label {
+      display: flex;
+      gap: 8px;
+      align-items: start;
+      cursor: pointer;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <span class="brand">XIRANTIS · SIDE-BY-SIDE COMPARE</span>
+      <span>1 click tiles Supplier (left) + Amazon.ca (right)</span>
+    </div>
+
+    <article class="card" id="deal-card">
+      <img id="product-img" alt="Product photo from flyer" hidden referrerpolicy="no-referrer" />
+
+      <header>
+        <div class="meta-row" id="badges"></div>
+        <h1 id="title">Deal Compare Launcher</h1>
+      </header>
+
+      <div class="content">
+        <div class="stats" id="stats"></div>
+        <p class="specs" id="specs" hidden></p>
+      </div>
+
+      <footer class="actions">
+        <button type="button" class="btn-primary" id="split-btn">
+          ⚡ Split Side-by-Side (Left: Supplier | Right: Amazon.ca)
+        </button>
+        <div class="secondary-row">
+          <a class="btn-link" id="sup-link" target="_blank" rel="noopener noreferrer" hidden>🏪 Open Supplier</a>
+          <a class="btn-link" id="amz-link" target="_blank" rel="noopener noreferrer" hidden>🛒 Open Amazon.ca</a>
+          <a class="btn-link" id="alt-link" target="_blank" rel="noopener noreferrer" hidden>🔎 Alt CA Suppliers</a>
+          <button type="button" class="btn-sec" id="copy-cmd-btn">📋 Copy ROI Command</button>
+        </div>
+        <p class="notice" id="status-msg">
+          Tip: If Chrome blocks the 2nd window the first time, click “Pop-ups blocked” in the address bar → Always allow.
+          Keepa &amp; RevSeller stay fully active in the Amazon.ca window.
+        </p>
+      </footer>
+    </article>
+
+    <details open>
+      <summary>8-Point Buy Gate (Quick Binary Check: BUY 3 UNITS or SKIP)</summary>
+      <ul class="gate-list">
+        <li><label><input type="checkbox" /> 1. Amazon out of stock / not dominating BB</label></li>
+        <li><label><input type="checkbox" /> 2. ≥ 2–3 other FBA sellers on listing</label></li>
+        <li><label><input type="checkbox" /> 3. Buy Box rotates (no monopoly)</label></li>
+        <li><label><input type="checkbox" /> 4. Keepa drops ≥ 10 / 30 days</label></li>
+        <li><label><input type="checkbox" /> 5. ROI ≥ 30% (all fees + tax)</label></li>
+        <li><label><input type="checkbox" /> 6. Net profit ≥ $3.00 USD (~$4.14 CAD)</label></li>
+        <li><label><input type="checkbox" /> 7. Retail Buy Box ≥ $15.00 CAD</label></li>
+        <li><label><input type="checkbox" /> 8. Profitable at lowest FBA price</label></li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Deterministic ROI CLI Command (evaluate_deal.py)</summary>
+      <pre id="cli-cmd"></pre>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function safeHttpUrl(raw) {
+        if (!raw) return "";
+        try {
+          const u = new URL(raw);
+          return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function safeHttpsUrl(raw) {
+        if (!raw) return "";
+        try {
+          const u = new URL(raw);
+          return u.protocol === "https:" ? u.href : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function cleanText(raw, maxLen) {
+        return String(raw || "").replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, maxLen || 240);
+      }
+
+      function formatCad(raw) {
+        const n = Number.parseFloat(String(raw || ""));
+        return Number.isFinite(n) && n >= 0 ? "$" + n.toFixed(2) : "—";
+      }
+
+      function addBadge(container, text, cls) {
+        const span = document.createElement("span");
+        span.className = "badge" + (cls ? " " + cls : "");
+        span.textContent = text;
+        container.appendChild(span);
+      }
+
+      function addStat(container, label, value) {
+        const box = document.createElement("div");
+        box.className = "stat";
+        const l = document.createElement("div");
+        l.className = "stat-label";
+        l.textContent = label;
+        const v = document.createElement("div");
+        v.className = "stat-val";
+        v.textContent = value;
+        box.append(l, v);
+        container.appendChild(box);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const title = cleanText(params.get("title"), 200) || "Xirantis Deal Compare";
+      const retailer = cleanText(params.get("retailer"), 80);
+      const sku = cleanText(params.get("sku"), 60);
+      const score = cleanText(params.get("score"), 8);
+      const buy = cleanText(params.get("buy"), 16);
+      const target = cleanText(params.get("target"), 16);
+      const disc = cleanText(params.get("disc"), 16);
+      const specs = cleanText(params.get("specs"), 320);
+      const risks = cleanText(params.get("risks"), 160);
+      const imgUrl = safeHttpsUrl(params.get("img"));
+      const amzUrl = safeHttpUrl(params.get("amz"));
+      const supUrl = safeHttpUrl(params.get("sup"));
+      const altUrl = safeHttpUrl(params.get("alt"));
+
+      document.getElementById("title").textContent = title;
+      document.title = title.slice(0, 60) + " — Xirantis Compare";
+
+      const imgEl = document.getElementById("product-img");
+      if (imgUrl) {
+        imgEl.src = imgUrl;
+        imgEl.alt = title;
+        imgEl.hidden = false;
+      }
+
+      const badgesEl = document.getElementById("badges");
+      if (retailer) addBadge(badgesEl, retailer, "");
+      if (score) {
+        const sNum = Number.parseInt(score, 10);
+        addBadge(badgesEl, "AI " + score, sNum >= 75 ? "ok" : (sNum >= 55 ? "warn" : "bad"));
+      }
+      if (sku) addBadge(badgesEl, "SKU: " + sku, "");
+      if (risks && risks.toLowerCase() !== "none") {
+        const riskCls = /restricted|match:low|ip/i.test(risks) ? "bad" : "warn";
+        addBadge(badgesEl, risks, riskCls);
+      } else {
+        addBadge(badgesEl, "No flags", "ok");
+      }
+
+      const statsEl = document.getElementById("stats");
+      addStat(statsEl, "Flyer Price (CAD)", formatCad(buy));
+      addStat(statsEl, "Target Amz BB", formatCad(target));
+      addStat(statsEl, "Discount", disc || "—");
+
+      const specsEl = document.getElementById("specs");
+      if (specs) {
+        specsEl.textContent = specs;
+        specsEl.hidden = false;
+      }
+
+      const supLink = document.getElementById("sup-link");
+      const amzLink = document.getElementById("amz-link");
+      const altLink = document.getElementById("alt-link");
+      if (supUrl) { supLink.href = supUrl; supLink.hidden = false; }
+      if (amzUrl) { amzLink.href = amzUrl; amzLink.hidden = false; }
+      if (altUrl) { altLink.href = altUrl; altLink.hidden = false; }
+
+      function shellSingleQuote(val) {
+        return "'" + String(val || "").replace(/'/g, "'\\''") + "'";
+      }
+      const buyNum = Number.parseFloat(buy);
+      const tgtNum = Number.parseFloat(target);
+      const cliText = [
+        "python3 .agents/skills/xirantis-deal-evaluator/scripts/evaluate_deal.py",
+        "  --product " + shellSingleQuote(title),
+        "  --supplier " + shellSingleQuote(retailer || "Retailer"),
+        "  --buy " + (Number.isFinite(buyNum) ? buyNum.toFixed(2) : "0.00"),
+        "  --sell " + (Number.isFinite(tgtNum) ? tgtNum.toFixed(2) : "0.00"),
+        "  --include-tax --province BC",
+        "  --fba-fee <FROM_REVSELLER> --fba-sellers <N> --keepa-drops <N> --lowest-fba <CAD>"
+      ].join(" \\\n");
+      document.getElementById("cli-cmd").textContent = cliText;
+
+      const statusEl = document.getElementById("status-msg");
+      document.getElementById("split-btn").addEventListener("click", function () {
+        if (!supUrl && !amzUrl) {
+          statusEl.textContent = "No Supplier or Amazon.ca URL found in this link.";
+          statusEl.className = "notice warn";
+          return;
+        }
+        const availLeft = Number(window.screen.availLeft) || 0;
+        const availTop = Number(window.screen.availTop) || 0;
+        const availW = Number(window.screen.availWidth) || 1280;
+        const availH = Number(window.screen.availHeight) || 800;
+        const halfW = Math.floor(availW / 2);
+
+        const opened = [];
+        if (supUrl) {
+          const w1 = window.open(
+            supUrl,
+            "xirantis_supplier",
+            "popup=yes,width=" + halfW + ",height=" + availH + ",left=" + availLeft + ",top=" + availTop
+          );
+          if (w1) {
+            try { w1.opener = null; } catch {}
+            opened.push("Supplier (left)");
+          }
+        }
+        if (amzUrl) {
+          const w2 = window.open(
+            amzUrl,
+            "xirantis_amazon",
+            "popup=yes,width=" + (availW - halfW) + ",height=" + availH + ",left=" + (availLeft + halfW) + ",top=" + availTop
+          );
+          if (w2) {
+            try { w2.opener = null; } catch {}
+            opened.push("Amazon.ca (right)");
+          }
+        }
+        const expected = (supUrl ? 1 : 0) + (amzUrl ? 1 : 0);
+        if (opened.length < expected) {
+          statusEl.textContent =
+            "Browser blocked a pop-up (" + opened.length + "/" + expected + " opened). " +
+            "Allow pop-ups for this site once, then click Split Side-by-Side again — or use the individual buttons below.";
+          statusEl.className = "notice warn";
+        } else {
+          statusEl.textContent = "Opened side-by-side: " + opened.join(" + ") + ".";
+          statusEl.className = "notice";
+        }
+      });
+
+      document.getElementById("copy-cmd-btn").addEventListener("click", async function (ev) {
+        const btn = ev.currentTarget;
+        try {
+          await navigator.clipboard.writeText(cliText);
+          btn.textContent = "✅ Copied CLI Cmd";
+        } catch {
+          btn.textContent = "⚠️ Copy failed — expand CLI below";
+        }
+        window.setTimeout(function () { btn.textContent = "📋 Copy ROI Command"; }, 2200);
+      });
+    })();
+  </script>
+</body>
+</html>
